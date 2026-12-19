@@ -1240,6 +1240,18 @@
             background: rgba(2, 9, 18, 0.96);
             box-shadow: inset 0 0 12px rgba(0, 210, 255, 0.08);
         }
+        .top-buttons {flex-wrap:wrap}
+        .top-buttons .top-btn {min-width:max-content}
+        #mirror-dialog {background:#101826;color:#ecf5ff;border:1px solid #354258;border-radius:16px;padding:0;width:min(1440px,98vw);max-width:98vw;height:95dvh;max-height:98dvh;margin:auto}
+        #mirror-dialog[open] {display:flex;flex-direction:column}
+        #mirror-dialog::backdrop {background:#020610de}
+        #mirror-frame {width:100%;border:0;flex:1;min-height:0}
+        .mirror-bar {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px}
+        .mirror-bar span {flex:1 1 200px;color:#b5c4db;font:13px system-ui}
+        .mirror-bar button {border:1px solid #405369;background:#1a293c;color:white;border-radius:8px;padding:10px;cursor:pointer;font:600 14px system-ui}
+        #mirror-apply {background:#65ead7;color:#05251f}
+        #mirror-off {color:#ffa5a5}
+        .mirror-bar button:disabled {opacity:.5}
     </style>
 </head>
 <body>
@@ -1269,6 +1281,7 @@
                 <div class="sub-badge">KONTROLA SYSTEMU v2.0.0</div>
             </div>
             <div class="top-buttons">
+                <button class="top-btn help-link" onclick="openMirrors()">LUSTRA</button>
                 <button class="top-btn settings-link" onclick="toggleSettings(true)">USTAWIENIA</button>
                 <button class="top-btn help-link" onclick="toggleHelp(true)">POMOC</button>
                 <button class="top-btn cache-link" onclick="sendCmd('!czysc', '🧹 RESET CACHE URUCHOMIONY')" title="Czyści i ponownie pobiera cache astronomiczny">RESET CACHE</button>
@@ -1653,6 +1666,332 @@
         </div>
     </div>
 
+    <dialog id="mirror-dialog" aria-label="Infinity Mirror">
+        <div class="mirror-bar">
+            <strong>INFINITY MIRROR</strong>
+            <span id="mirror-status" role="status">Podgląd lokalny. Zastosuj wysyła ustawienia do gabloty.</span>
+            <button onclick="document.getElementById('mirror-dialog').close()">Zamknij ×</button>
+        </div>
+        <iframe title="Podgląd i konfiguracja luster" id="mirror-frame"></iframe>
+        <div class="mirror-bar">
+            <span>Pauza, obrót i odbicia dotyczą podglądu. Test sprzętu trwa 30 s.</span>
+            <button id="mirror-off" onclick="sendMirrors(true)">Wyłącz lustra</button>
+            <button id="mirror-apply" onclick="sendMirrors(false)">Zastosuj</button>
+        </div>
+    </dialog>
+    <template id="mirror-preview"><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#65ead7;--line:#263245;--muted:#a3b2ca}
+body{margin:0;background:radial-gradient(ellipse at 30% 0,#121e34,transparent 65%),#080d17;color:#edf4ff;font:15px system-ui,sans-serif;min-height:100vh}
+main{width:min(1480px,94%);margin:auto;padding-bottom:32px}
+header,.row,label,nav{display:flex;align-items:center;gap:12px}
+header{height:78px;border-bottom:1px solid var(--line);margin-bottom:24px}
+strong,small,figcaption{font:600 12px monospace;letter-spacing:1.6px}
+strong{font:700 15px system-ui;letter-spacing:3px}
+small,figcaption,p{color:var(--muted)}
+header small{margin-left:auto}
+h1{font-size:clamp(23px,2.4vw,36px);letter-spacing:-1px;margin:0}
+h2{font-size:18px;margin:0}
+.row,label{justify-content:space-between}
+section,aside{border:1px solid var(--line);border-radius:18px;background:#101826;overflow:hidden}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:18px;margin:20px 0}
+section{display:flex;flex-direction:column;background:#080e1a}
+nav,footer{padding:16px 21px;background:#101826}
+nav{border-bottom:1px solid var(--line)}
+nav span{margin-right:auto;font-size:18px;font-weight:600}
+button,select{font:inherit;font-size:14px;color:inherit;background:#182336;border:1px solid #304059;border-radius:10px;padding:10px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}
+button.active{background:#12333b;color:var(--a);border-color:#45bdae}
+#pause{background:var(--a);color:#082522;font-weight:700;min-width:102px}
+.stage{display:flex;align-items:center;flex:1;padding:20px 1%;background:radial-gradient(ellipse,#111b31,transparent 73%),#050912}
+figure{margin:0;width:50%;text-align:center}
+canvas{display:block;width:100%;max-width: min(54vh,570px);margin:auto;aspect-ratio:1}
+figcaption{margin-bottom:8px}
+footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:10px;flex-wrap:wrap}
+input{accent-color:var(--a);cursor:pointer}
+aside{padding:21px}
+aside .row+div{margin:21px 0}
+#reset{padding:5px 10px;color:var(--muted)}
+label{font-size:14px;gap:6px}
+output,b{color:var(--a);font:14px monospace}
+input[type=range]{width:100%;margin:11px 0 17px;height:5px}
+input[type=color]{width:39px;height:33px;padding:0;border:0;background:none}
+select{width:100%;margin:9px 0 0}
+.colors{display:flex;gap:12px}
+.colors label{flex:1;border:1px solid var(--line);padding:5px 9px;border-radius:9px}
+#gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+#gallery button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px}
+i{width:30px;height:30px;border-radius:9px;background:var(--sw);box-shadow:inset 0 0 8px #ffffff38;flex:none}
+p{font-size:13px;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:980px){.grid{grid-template-columns:1fr}#gallery{grid-template-columns:repeat(3,1fr)}aside{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}aside .row+div{margin:0}aside .row{grid-column:1/-1}}
+@media(max-width:620px){header small{display:none}header{height:60px}nav,footer{padding:12px;flex-wrap:wrap}nav span{width:100%}.stage{flex-direction:column}figure{width:100%}figure+figure{margin-top:24px}aside{display:block}aside .row+div{margin:18px 0}#gallery{grid-template-columns:1fr 1fr}#gallery button{padding:9px;gap:7px}.row{flex-wrap:wrap}small{font-size:10px}}
+.views{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#101826}
+.views button{font-size:13px}
+#angleBox{flex:1;min-width:190px;max-width:320px}
+#angleBox input{margin:0;min-width:80px}
+.stage{container-type:inline-size}
+.rig{display:contents}
+.cabinet .rig{display:block;width:68cqw;height:32cqw;position:relative;margin:7cqw auto;transform-style:preserve-3d;transform:rotateX(-10deg) rotateY(var(--yaw, -50deg))}
+.cabinet figure,.cabinet .screen,.cabinet .roof{position:absolute;margin:0;backface-visibility:hidden;border:1px solid #49566a;background:#080e18}
+.cabinet figure{width:32cqw;height:32cqw;top:0;left:18cqw;transform:rotateY(-90deg) translateZ(34cqw)}
+.cabinet figure+figure{transform:rotateY(90deg) translateZ(34cqw)}
+.cabinet canvas{width:100%;max-width:none}
+.cabinet figcaption,.screen,.roof{display:none}
+.cabinet .roof{display:block;inset:0;transform:rotateX(90deg) translateZ(16cqw);background:linear-gradient(125deg,#334055,#101826)}
+.cabinet .screen{display:grid;place-items:center;inset:0;transform:translateZ(16cqw);box-shadow:inset 0 0 0 1.2cqw #111926;background:radial-gradient(ellipse at 50% 140%,#020613 51%,#69d9ff 51.5%,#215491 53%,transparent 61%),radial-gradient(ellipse at bottom,#204579,#05091c 74%);font:600 2cqw system-ui;letter-spacing:.6cqw}
+.cabinet{min-height:260px}
+#gallery button:nth-child(n+11){border-bottom-color:#9775ea}
+header,main>div.row,main>p{display:none} .grid{margin-top:8px}</style>
+<main>
+<header><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#65ead7" stroke-width="2"><circle cx="22" cy="22" r="13"/><ellipse cx="22" cy="22" rx="22" ry="6" transform="rotate(-35 22 22)"/><circle cx="36" cy="9" r="2" fill="#65ead7"/></svg><strong>ASTROŁTARZ</strong><small>SYMULATOR LED &nbsp; / &nbsp; OFFLINE</small></header>
+<div class="row"><h1>Infinity Mirror</h1><small>2 × 33 LED &nbsp; · &nbsp; 5 V</small></div>
+<div class="grid">
+<section>
+<nav><span id="name"></span><button id="auto">Auto · 15 s</button><button id="test">Test LED</button><button id="pause">Ⅱ Pauza</button></nav>
+<div class="views"><button id="flat" class="active">Oba lustra</button><button id="cab">Gablota 3D</button>
+<label hidden id="angleBox">Obrót<input type="range" min="-90" max="90" value="-50" id="angle"><output id="deg"></output></label>
+<small id="side" hidden></small></div>
+<div class="stage" id="stage"><div class="rig">
+<div class="screen">ASTROŁTARZ</div><div class="roof"></div>
+<figure><figcaption>LEWE &nbsp; / &nbsp; D6</figcaption><canvas></canvas></figure>
+<figure><figcaption>PRAWE &nbsp; / &nbsp; D8</figcaption><canvas></canvas></figure>
+</div></div>
+<footer><label><input type="checkbox" id="numbers"> Numery LED</label><label><input type="checkbox" id="flip"> Odwróć montaż</label><b id="info"></b></footer>
+</section>
+<aside>
+<div class="row"><h2>Parametry</h2><button id="reset">Przywróć</button></div>
+<div class="colors"><label>Kolor 1<input type="color" id="a"></label><label>Kolor 2<input type="color" id="b"></label></div>
+<div id="sliders"></div>
+<div>
+<label for="mode">Ruch prawego lustra</label>
+<select id="mode"><option>Lustrzany</option><option>Zgodny z lewym</option><option>Opóźniony o pół cyklu</option></select>
+<div id="diag" hidden><select id="check" aria-label="Test"><option>Kolejno 0–32</option><option>Narożniki</option><option>Krawędzie</option><option>Czerwony</option><option>Zielony</option><option>Niebieski</option><option>Wybrana dioda</option></select>
+<input hidden type="range" min="0" max="32" value="0" id="led" aria-label="Numer LED"></div>
+</div>
+</aside>
+</div>
+<h2>Animacje</h2><div id="gallery"></div>
+<p>Spacja zatrzymuje lub wznawia animację. W trybie Auto efekty zmieniają się co 15 sekund. Test pokazuje fizyczną numerację od DIN. Głębokość i jasność odbić są poglądowe. Symulator nie łączy się z Arduino.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const effects=[
+ ['Orbity','38eaff','ff48b7'],['Kometa','79fff1','1164ff'],['Gwiezdne wrota','b3ffff','006cff'],
+ ['Czarna dziura','ad61ff','3724ff'],['Zaćmienie','ff8733','fff4b0'],['Kosmiczny deszcz','69ffea','007aad'],
+ ['Puls narożników','ffaf46','ed275d'],['Pole gwiazd','ffffff','5286ff'],['Zorza','27ffa3','aa4aff'],['Reaktor','ffde76','ff4121'],
+ ['Trans','19fadc','9743ff'],['Interferencja','fd60ab','61c6ff'],['Wahadło','fff1a8','fa6434'],
+ ['Moiré','4cdcff','7951ff'],['Oddech','66ffe5','0075bd'],['Kalejdoskop','ff477e','953eff'],
+ ['Pływy','63edff','1256fc'],['Rezonans','f0aaff','7240ff'],['Warkocz','28ffbb','fb4dff'],['Horyzont','ffb647','ff4069']
+];
+function view(cab){
+ $('stage').classList.toggle('cabinet',cab);
+ $('flat').classList.toggle('active',!cab);$('cab').classList.toggle('active',cab);
+ $('angleBox').hidden=$('side').hidden=!cab;
+}
+$('flat').onclick=()=>view(false);$('cab').onclick=()=>view(true);
+$('angle').oninput=()=>{
+ const val=+$('angle').value;
+ $('stage').style.setProperty('--yaw',val+'deg');
+ $('deg').textContent=val+'°';
+ $('side').textContent=val<0?'PRAWE · D8':val>0?'LEWE · D6':'FRONT';
+};
+$('angle').oninput();
+let effect=0,t=0,elapsed=0,paused=false,auto=false,test=false,previousNumbers=false;
+const controls=[
+ ['brightness','Jasność',0,100,80,'%'],['speed','Prędkość',5,200,100,'%'],
+ ['depth','Liczba odbić',0,18,11,''],['fade','Jasność kolejnego odbicia',25,95,82,'%'],
+ ['tail','Długość ogona',1,24,9,' LED'],['bg','Tło animacji',0,40,4,'%']
+];
+for(const [id,title,min,max,value,unit] of controls){
+ const box=document.createElement('div');
+ box.innerHTML='<label for="'+id+'">'+title+'<output></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+value+'">';
+ $('sliders').append(box);
+ $(id).oninput=()=>box.querySelector('output').value=$(id).value+unit;
+ $(id).oninput();
+}
+function setAuto(on){auto=on;elapsed=0;$('auto').classList.toggle('active',on)}
+function setTest(on){
+ if(on===test)return;
+ if(on){previousNumbers=$('numbers').checked;setAuto(false)}
+ $('numbers').checked=on||previousNumbers;
+ test=on;$('diag').hidden=!on;$('mode').disabled=on;
+ $('test').classList.toggle('active',on);t=0;
+}
+function choose(n){
+ effect=n;t=elapsed=0;
+ $('a').value='#'+effects[n][1];$('b').value='#'+effects[n][2];
+ [...$('gallery').children].forEach((el,i)=>el.classList.toggle('active',n===i));
+ $('tail').parentElement.hidden=![0,1,3,5,9].includes(n);
+}
+effects.forEach(([name,a,b],i)=>{
+ const el=document.createElement('button');
+ el.innerHTML='<i style="--sw:linear-gradient(135deg,#'+a+',#'+b+' 58%,#070d1d)"></i>'+name;
+ el.onclick=()=>{setTest(false);setAuto(false);choose(i)};
+ $('gallery').append(el);
+});
+$('auto').onclick=()=>{setTest(false);setAuto(!auto)};
+$('test').onclick=()=>setTest(!test);
+$('check').onchange=()=>{$('led').hidden=$('check').selectedIndex!==6;t=0};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Wznów':'Ⅱ Pauza'};
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!e.repeat&&!e.target.matches('button,select,input')){e.preventDefault();$('pause').click()}
+});
+$('reset').onclick=()=>{
+ for(const [id,,,,value] of controls){$(id).value=value;$(id).oninput()}
+ $('mode').selectedIndex=0;$('flip').checked=false;choose(effect);
+};
+choose(10);
+// Współrzędne w zakresie -1..1. Dół ma przerwę między LED 32 i 0.
+function point(i){
+ if(i<4)return [-(2*i+1)/7,1];
+ if(i<12)return [-1,1-2*(i-3)/9];
+ if(i<=20)return [(i-16)/4,-1];
+ if(i<29)return [1,-1+2*(i-20)/9];
+ return [1-2*(i-29)/7,1];
+}
+const points=Array.from({length:33},(_,i)=>point(i));
+const wave=x=>.5+.5*Math.sin(2*Math.PI*x);
+const wrap=x=>x-Math.floor(x);
+const rgb=id=>$(id).value.slice(1).match(/../g).map(x=>parseInt(x,16));
+function pixel(i,time,a,b,tail,bg){
+ const u=i/33,d=Math.abs(i-16)/16.5,p=wrap(time),[x,y]=points[i];
+ let v=0,m=0;
+ const trail=z=>Math.max(0,1-wrap(z)*33/tail)**1.7;
+ switch(effect){
+ case 0:{
+ const comet=z=>Math.max(trail(z),Math.exp(-2*(33*wrap(-z))**2));
+ const first=comet(p-u),second=comet(u+p-.5);
+ v=first+second;m=v?second/v:0;break;
+ }
+ case 1:v=trail(p-u);m=1-v;break;
+ case 2:v=Math.exp(-90*(1-d-p*1.35)**2)+wave(p-.56)**40;m=d;break;
+ case 3:v=Math.max(trail(p-u),trail(p-u+.5));m=wave(u+time);break;
+ case 4:{
+ const edge=Math.abs(wrap(u-p+.5)-.5)-(.22+.09*Math.sin(2*Math.PI*p));
+ m=Math.exp(-(edge**2)/.0012);
+ v=.52/(1+Math.exp(-65*edge))+.72*m;break;
+ }
+ case 5:v=trail((time-d)*2)*.9;m=d;break;
+ case 6:{const dist=Math.min(...[3,12,20,29].map(j=>Math.min(Math.abs(i-j),33-Math.abs(i-j))));
+ v=Math.exp(-.65*(dist-8*p)**2)*(1-p);m=dist/5;break}
+ case 7:v=wave(i*49.32+time*(.8+wrap(i*7.13)))**14;m=wrap(i*.618);break;
+ case 8:m=wave(x*.4+time*.6+y*.2);v=.2+.8*wave(y*.65+time+.3*Math.cos(4*x+time*3));break;
+ case 9:v=trail((1-d)-(.5+.5*Math.cos(time*2*Math.PI)));m=d;break;
+ case 10:{
+ const phase=time+.13*Math.sin(Math.PI*time);
+ v=.07+.93*wave(3*u-phase)**2.4;m=wave(2*u+time/2);break;
+ }
+ case 11:{
+ const l=wave(3*u-time),r=wave(4*u+time);
+ v=.06+.94*(l*r)**.7;m=(1+l-r)/2;break;
+ }
+ case 12:{
+ const theta=Math.PI*time,center=.34*Math.sin(theta);
+ const offset=wrap(u-center+.5)-.5;
+ v=Math.exp(-90*offset*offset);m=wave(time/2);break;
+ }
+ case 13:v=.05+.95*wave(7*u-time)*wave(6*u-time*.5);m=wave(u-time*.5);break;
+ case 14:v=.09+.82*wave(time/2-.09*y)**1.6;m=wave(time/4+.15*x);break;
+ case 15:{
+ const z=wave(4*u+.31*Math.sin(Math.PI*time));
+ v=.08+.92*z**(1+3*wave(time));m=wave(2*u-time/2);break;
+ }
+ case 16:{
+ const level=.96*Math.cos(Math.PI*time);
+ v=.52/(1+Math.exp(7*(level-y)))+.68*Math.exp(-12*(y-level)**2);
+ m=Math.min(1,Math.abs(y-level));break;
+ }
+ case 17:v=.04+.96*wave(2*d-time+.12*Math.sin(2*Math.PI*time))**3;m=wave(d+time*.5);break;
+ case 18:{
+ const shift=.19*Math.sin(Math.PI*time);
+ const l=wave(2*u-time+shift)**4,r=wave(2*u-time-shift)**4;
+ v=.08+.8*(l+r);m=r/(l+r+.001);break;
+ }
+ case 19:{
+ const angle=Math.PI*time;
+ const h=x*Math.sin(angle)+y*Math.cos(angle);
+ v=.04+.96*Math.exp(-9*h*h);m=wave(h*.6+time*.5);break;
+ }
+ }
+ return a.map((c,k)=>Math.min(255,b[k]*bg+(c*(1-m)+b[k]*m)*v));
+}
+function diagnostic(i,step){
+ const k=$('check').selectedIndex;
+ const colors=[[255,40,60],[30,255,140],[50,120,255],[255,190,20]];
+ if(k===2)return colors[i<4||i>28?0:i<12?1:i<=20?2:3];
+ if(k>=3&&k<=5)return [0,1,2].map(j=>j===k-3?255:0);
+ return (k===1?[3,12,20,29].includes(i):i===step)?[130,255,233]:[0,0,0];
+}
+const canvases=[...document.querySelectorAll('canvas')];
+function draw(canvas,right,colors,depth,fade,bright){
+ const size=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2));
+ if(!size)return;
+ if(canvas.width!==size)canvas.width=canvas.height=size;
+ const c=canvas.getContext('2d'),sign=(right?-1:1)*($('flip').checked?-1:1);
+ c.setTransform(size/500,0,0,size/500,size/2,size/2);
+ c.clearRect(-250,-250,500,500);
+ c.fillStyle='#02040a';c.strokeStyle='#34415a';c.lineWidth=2;
+ c.beginPath();c.roundRect(-199,-222,398,444,24);c.fill();c.stroke();
+ c.save();c.clip();
+ const oblique=$('stage').classList.contains('cabinet');
+ const yaw=Math.abs(+$('angle').value)*Math.PI/180;
+ const offset=oblique?(right?1:-1)*Math.min(800,330/Math.tan(yaw)):0;
+ c.globalCompositeOperation='lighter';
+ for(let layer=depth;layer>=0;layer--){
+ const s=1/(1+layer*.155),alpha=bright*fade**layer;
+ c.save();c.translate(offset*(1-s),oblique?55*(1-s):0);c.scale(s,s);
+ c.globalAlpha=.13*alpha;c.strokeStyle='#8da6d8';c.lineWidth=1.6;
+ c.beginPath();c.roundRect(-182,-204,364,408,13);c.stroke();
+ points.forEach(([x,y],i)=>{
+ const [r,g,b]=colors[i];
+ if(r+g+b<1)return;
+ const X=sign*x*178,Y=y*200;
+ const col='rgb('+r+','+g+','+b+')';
+ const halo=c.createRadialGradient(X,Y,0,X,Y,42);
+ halo.addColorStop(0,col);halo.addColorStop(.24,'rgba('+r+','+g+','+b+',.38)');halo.addColorStop(1,'rgba(0,0,0,0)');
+ c.globalAlpha=alpha;c.fillStyle=halo;c.fillRect(X-42,Y-42,84,84);
+ c.fillStyle=col;c.beginPath();c.roundRect(X-6,Y-6,12,12,3);c.fill();
+ c.globalAlpha=alpha*Math.max(r,g,b)/380;c.fillStyle='white';c.fillRect(X-3,Y-3,6,6);
+ });
+ c.restore();
+ }
+ c.restore();
+ if($('numbers').checked){
+ c.font='bold 17px monospace';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#c9d8ec';
+ points.forEach(([x,y],i)=>c.fillText(String(i).padStart(2,'0'),sign*x*(Math.abs(x)===1?216:178),y*(Math.abs(y)===1?236:200)));
+ }
+}
+let last=0;
+
+window.mirrorVisible = true;
+window.mirrorCommand = () => [
+ test ? 'test' : auto ? 'auto' : 'manual',
+ test ? $('check').selectedIndex : effect,
+ test ? Number($('led').value).toString(16).padStart(6,'0') : $('a').value.slice(1),
+ $('b').value.slice(1),
+ ...['brightness','speed','tail','bg'].map(id => $(id).value),
+ $('mode').selectedIndex, Number($('flip').checked)
+].join(' ');
+function frame(now){
+ requestAnimationFrame(frame);
+ if(!window.mirrorVisible || now-last<30)return;
+ const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(!paused){t+=dt*$('speed').value/100;elapsed+=dt}
+ if(auto&&elapsed>=15)choose((effect+1)%effects.length);
+ const step=$('check').selectedIndex===6?+$('led').value:Math.floor(t*3)%33;
+ $('name').textContent=test?'Test LED':effects[effect][0];
+ $('info').textContent=test?([0,6].includes($('check').selectedIndex)?'LED '+step:$('check').selectedOptions[0].text):auto?'Zmiana za '+Math.ceil(15-elapsed)+' s':'33 + 33 LED';
+ const a=rgb('a'),b=rgb('b'),mode=$('mode').selectedIndex;
+ canvases.forEach((canvas,right)=>{
+ const colors=points.map((_,i)=>test?diagnostic(i,step):pixel(right&&mode===1?32-i:i,t/5+(right&&mode===2?.5:0),a,b,+$('tail').value,$('bg').value/100));
+ draw(canvas,right,colors,test?0:+$('depth').value,$('fade').value/100,$('brightness').value/100);
+ });
+}
+requestAnimationFrame(frame);
+</script>
+</template>
     <!-- Pływające powiadomienie -->
     <div id="status">WYSYŁANIE...</div>
 
@@ -1857,6 +2196,47 @@
                 }
             }
         });
+
+        const mirrorDialog = document.getElementById('mirror-dialog');
+        const mirrorFrame = document.getElementById('mirror-frame');
+        function openMirrors() {
+            if (!DECRYPTED_WEBHOOK) return;
+            mirrorDialog.showModal();
+            if (!mirrorFrame.hasAttribute('srcdoc')) {
+                mirrorFrame.srcdoc = '<!doctype html>' + document.getElementById('mirror-preview').innerHTML;
+            } else {
+                mirrorFrame.contentWindow.mirrorVisible = true;
+            }
+        }
+        mirrorDialog.addEventListener('close', () => {
+            mirrorFrame.contentWindow.mirrorVisible = false;
+        });
+        async function sendMirrors(off) {
+            const info = document.getElementById('mirror-status');
+            if (!DECRYPTED_WEBHOOK) {
+                info.textContent = 'Zaloguj się ponownie.';
+                return;
+            }
+            const command = off ? 'off' : mirrorFrame.contentWindow.mirrorCommand?.();
+            if (!command) return;
+            const buttons = ['mirror-off','mirror-apply'].map(id => document.getElementById(id));
+            buttons.forEach(btn => btn.disabled = true);
+            info.textContent = 'Wysyłanie…';
+            try {
+                const res = await fetch(DECRYPTED_WEBHOOK, {
+                    method: 'POST', headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({content: '!lustra ' + command}),
+                    signal: AbortSignal.timeout(12000)
+                });
+                info.textContent = res.ok
+                    ? 'Wysłano do Discorda. Sprawdź odpowiedź bota na kanale.'
+                    : 'Discord odrzucił polecenie (' + res.status + ').';
+            } catch {
+                info.textContent = 'Nie udało się potwierdzić wysyłki. Sprawdź połączenie.';
+            } finally {
+                buttons.forEach(btn => btn.disabled = false);
+            }
+        }
 
         function sendCmd(commandText, label) {
             if (!DECRYPTED_WEBHOOK) {
