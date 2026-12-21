@@ -1726,7 +1726,13 @@ p{font-size:13px;line-height:1.6}
 [hidden]{display:none!important}
 @media(max-width:980px){.grid{grid-template-columns:1fr}#gallery{grid-template-columns:repeat(3,1fr)}aside{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}aside .row+div{margin:0}aside .row{grid-column:1/-1}}
 @media(max-width:620px){header small{display:none}header{height:60px}nav,footer{padding:12px;flex-wrap:wrap}nav span{width:100%}.stage{flex-direction:column}figure{width:100%}figure+figure{margin-top:24px}aside{display:block}aside .row+div{margin:18px 0}#gallery{grid-template-columns:1fr 1fr}#gallery button{padding:9px;gap:7px}.row{flex-wrap:wrap}small{font-size:10px}}
-.views{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#101826}
+.views,.photoBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#101826}
+.photoBar{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.photoBar img{width:80px;height:55px;object-fit:contain}
+.photoBar select{width:auto;margin:0}
+.photoBar input{max-width:100%}
+.photoBar label{max-width:100%;flex-wrap:wrap}
+.photoBar b{font-size:12px;line-height:1.6}
 .views button{font-size:13px}
 #angleBox{flex:1;min-width:190px;max-width:320px}
 #angleBox input{margin:0;min-width:80px}
@@ -1752,6 +1758,13 @@ header,main>div.row,main>p{display:none} .grid{margin-top:8px}</style>
 <div class="views"><button id="flat" class="active">Oba lustra</button><button id="cab">Gablota 3D</button>
 <label hidden id="angleBox">Obrót<input type="range" min="-90" max="90" value="-50" id="angle"><output id="deg"></output></label>
 <small id="side" hidden></small></div>
+<div class="photoBar">
+<label>Podgląd gazetki <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp"></label>
+<img hidden id="thumb" alt="Zdjęcie gazetki">
+<select hidden id="stylePhoto" aria-label="Efekt gazetki"><option>Chromatyczny przepływ</option><option>Hipnotyczny portal</option><option>DNA</option><option>Oddychająca fotografia</option><option>Gwiezdny pył</option></select>
+<button hidden id="leavePhoto">Zakończ podgląd</button>
+<b id="photoNote">Zdjęcie pozostaje na urządzeniu.</b>
+</div>
 <div class="stage" id="stage"><div class="rig">
 <div class="screen">ASTROŁTARZ</div><div class="roof"></div>
 <figure><figcaption>LEWE &nbsp; / &nbsp; D6</figcaption><canvas></canvas></figure>
@@ -1800,7 +1813,7 @@ $('angle').oninput=()=>{
 $('angle').oninput();
 let effect=0,t=0,elapsed=0,paused=false,auto=false,test=false,previousNumbers=false;
 const controls=[
- ['brightness','Jasność',0,100,80,'%'],['speed','Prędkość',5,200,100,'%'],
+ ['brightness','Jasność',0,100,100,'%'],['speed','Prędkość',5,200,100,'%'],
  ['depth','Liczba odbić',0,18,11,''],['fade','Jasność kolejnego odbicia',25,95,82,'%'],
  ['tail','Długość ogona',1,24,9,' LED'],['bg','Tło animacji',0,40,4,'%']
 ];
@@ -1855,7 +1868,7 @@ const points=Array.from({length:33},(_,i)=>point(i));
 const wave=x=>.5+.5*Math.sin(2*Math.PI*x);
 const wrap=x=>x-Math.floor(x);
 const rgb=id=>$(id).value.slice(1).match(/../g).map(x=>parseInt(x,16));
-function pixel(i,time,a,b,tail,bg){
+function pixel(i,time,a,b,tail,bg,palette=null){
  const u=i/33,d=Math.abs(i-16)/16.5,p=wrap(time),[x,y]=points[i];
  let v=0,m=0;
  const trail=z=>Math.max(0,1-wrap(z)*33/tail)**1.7;
@@ -1915,6 +1928,10 @@ function pixel(i,time,a,b,tail,bg){
  v=.04+.96*Math.exp(-9*h*h);m=wave(h*.6+time*.5);break;
  }
  }
+ if(palette){
+ const shade=2*m,k=Math.min(1,Math.floor(shade));
+ return palette[k].map((c,j)=>(c+(palette[k+1][j]-c)*(shade-k))*(.12+.88*Math.min(v,1)));
+ }
  return a.map((c,k)=>Math.min(255,b[k]*bg+(c*(1-m)+b[k]*m)*v));
 }
 function diagnostic(i,step){
@@ -1929,7 +1946,7 @@ function draw(canvas,right,colors,depth,fade,bright){
  const size=Math.round(canvas.clientWidth*Math.min(devicePixelRatio,2));
  if(!size)return;
  if(canvas.width!==size)canvas.width=canvas.height=size;
- const c=canvas.getContext('2d'),sign=(right?-1:1)*($('flip').checked?-1:1);
+ const c=canvas.getContext('2d'),sign=(right?-1:1)*(!palettes&&$('flip').checked?-1:1);
  c.setTransform(size/500,0,0,size/500,size/2,size/2);
  c.clearRect(-250,-250,500,500);
  c.fillStyle='#02040a';c.strokeStyle='#34415a';c.lineWidth=2;
@@ -1963,10 +1980,61 @@ function draw(canvas,right,colors,depth,fade,bright){
  points.forEach(([x,y],i)=>c.fillText(String(i).padStart(2,'0'),sign*x*(Math.abs(x)===1?216:178),y*(Math.abs(y)===1?236:200)));
  }
 }
+const photoEffects=[10,15,18,14,7];
+let palettes=null,oldColors=[],shownColors=[],requestId=0;
+function extractHalf(ctx,start){
+ const bytes=ctx.getImageData(start,0,32,32).data,bins=new Map();
+ for(let i=0;i<bytes.length;i+=4){
+ const rgb=Array.from(bytes.slice(i,i+3)),key=rgb.map(c=>Math.floor(c/48)).join(',');
+ const bucket=bins.get(key)||[0,0,0,0];
+ bucket[0]++;rgb.forEach((v,j)=>bucket[j+1]+=v);bins.set(key,bucket);
+ }
+ const candidates=Array.from(bins.values(),([n,...sum])=>{
+ const c=sum.map(v=>v/n),hi=Math.max(...c);
+ return {c,score:n*(.15+hi/255)*(1+(hi-Math.min(...c))/45)};
+ }).sort((a,b)=>b.score-a.score);
+ const colors=[];
+ for(const {c} of candidates){
+ if(colors.every(old=>c.reduce((s,v,j)=>s+(v-old[j])**2,0)>=55**2))colors.push(c);
+ if(colors.length===3)break;
+ }
+ return [0,1,2].map(i=>{
+ const c=colors[i%colors.length];return c.map(v=>v*255/Math.max(64,...c));
+ });
+}
+function photoEffect(){
+ oldColors=shownColors;
+ shownColors=[];
+ choose(photoEffects[$('stylePhoto').selectedIndex]);
+}
+function photoMode(on){
+ for(const id of ['thumb','stylePhoto','leavePhoto'])$(id).hidden=!on;
+ for(const id of ['auto','test','mode','reset','a','b','speed','bg','brightness','flip'])$(id).disabled=on;
+ document.querySelectorAll('#gallery button').forEach(button=>button.disabled=on);
+ $('photoNote').textContent=on?'Tylko podgląd • 30 s na efekt • jasność 100%':'Zdjęcie pozostaje na urządzeniu.';
+}
+$('photoFile').onchange=async()=>{
+ const file=$('photoFile').files[0];if(!file)return;
+ const id=++requestId,url=URL.createObjectURL(file),img=new Image();
+ try{
+ img.src=url;await img.decode();if(requestId!==id)return;
+ const sample=document.createElement('canvas');sample.width=64;sample.height=32;
+ const ctx=sample.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,64,32);
+ const colors=[extractHalf(ctx,0),extractHalf(ctx,32)];
+ $('thumb').src=url;await $('thumb').decode();if(requestId!==id)return;
+ setTest(false);setAuto(false);if(paused)$('pause').click();
+ palettes=colors;photoMode(true);photoEffect();
+ }catch{if(requestId===id)$('photoNote').textContent='Nie można odczytać zdjęcia.'}
+ finally{URL.revokeObjectURL(url)}
+};
+$('stylePhoto').onchange=photoEffect;
+$('leavePhoto').onclick=()=>{
+ requestId++;palettes=null;photoMode(false);$('photoFile').value='';$('thumb').removeAttribute('src');choose(effect);
+};
 let last=0;
 
 window.mirrorVisible = true;
-window.mirrorCommand = () => [
+window.mirrorCommand = () => palettes ? null : [
  test ? 'test' : auto ? 'auto' : 'manual',
  test ? $('check').selectedIndex : effect,
  test ? Number($('led').value).toString(16).padStart(6,'0') : $('a').value.slice(1),
@@ -1980,13 +2048,25 @@ function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!paused){t+=dt*$('speed').value/100;elapsed+=dt}
  if(auto&&elapsed>=15)choose((effect+1)%effects.length);
+ if(palettes&&elapsed>=30){$('stylePhoto').selectedIndex=($('stylePhoto').selectedIndex+1)%5;photoEffect()}
  const step=$('check').selectedIndex===6?+$('led').value:Math.floor(t*3)%33;
  $('name').textContent=test?'Test LED':effects[effect][0];
  $('info').textContent=test?([0,6].includes($('check').selectedIndex)?'LED '+step:$('check').selectedOptions[0].text):auto?'Zmiana za '+Math.ceil(15-elapsed)+' s':'33 + 33 LED';
  const a=rgb('a'),b=rgb('b'),mode=$('mode').selectedIndex;
+ if(palettes){
+ $('name').textContent=$('stylePhoto').selectedOptions[0].text;
+ $('info').textContent='Zmiana za '+Math.ceil(30-elapsed)+' s';
+ }
  canvases.forEach((canvas,right)=>{
- const colors=points.map((_,i)=>test?diagnostic(i,step):pixel(right&&mode===1?32-i:i,t/5+(right&&mode===2?.5:0),a,b,+$('tail').value,$('bg').value/100));
- draw(canvas,right,colors,test?0:+$('depth').value,$('fade').value/100,$('brightness').value/100);
+ const colors=points.map(([,y],i)=>{
+ if(!palettes)return test?diagnostic(i,step):pixel(right&&mode===1?32-i:i,t/5+(right&&mode===2?.5:0),a,b,+$('tail').value,$('bg').value/100);
+ const w=Math.min(1,Math.max(0,2*elapsed/3-(1-y)/2)),blend=w*w*(3-2*w);
+ const calm=.45+.55*Math.min(1,(30-elapsed)/3);
+ return pixel(i,elapsed/8,a,b,9,0,palettes[right]).map((v,j)=>
+ (oldColors[right]?.[i]?.[j]||0)*(1-blend)+v*calm*blend);
+ });
+ shownColors[right]=colors;
+ draw(canvas,right,colors,test?0:+$('depth').value,$('fade').value/100,palettes?1:$('brightness').value/100);
  });
 }
 requestAnimationFrame(frame);
@@ -2218,7 +2298,10 @@ requestAnimationFrame(frame);
                 return;
             }
             const command = off ? 'off' : mirrorFrame.contentWindow.mirrorCommand?.();
-            if (!command) return;
+            if (!command) {
+                info.textContent = 'Zakończ podgląd zdjęcia. Efekty gazetki włączają się automatycznie na ekranie kiosku.';
+                return;
+            }
             const buttons = ['mirror-off','mirror-apply'].map(id => document.getElementById(id));
             buttons.forEach(btn => btn.disabled = true);
             info.textContent = 'Wysyłanie…';
