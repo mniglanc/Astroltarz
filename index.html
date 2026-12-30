@@ -1297,9 +1297,9 @@
                     <span class="icon">🛰️</span>
                     <span>TRYB ISS</span>
                 </button>
-                <button class="btn btn-quiz" onclick="sendCmd('!tryb quiz', '🧠 WŁĄCZONO QUIZ')">
-                    <span class="icon">🧠</span>
-                    <span>QUIZ</span>
+                <button class="btn btn-quiz" onclick="sendCmd('!tryb astroquiz', '🎮 WŁĄCZONO ASTROQUIZ')">
+                    <span class="icon">🎮</span>
+                    <span>ASTROQUIZ</span>
                 </button>
                 <button class="btn btn-sn34" onclick="sendCmd('!tryb sn34', '☄️ WŁĄCZONO SN34')">
                     <span class="icon">📡</span>
@@ -1413,6 +1413,26 @@
                     <input type="checkbox" id="setting-meteorites-enabled" checked>
                     <span>WŁĄCZ PANEL METEORYT</span>
                 </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="setting-astroquiz-enabled" checked>
+                    <span>WŁĄCZ AUTOMATYCZNY DZIEŃ ASTROQUIZ</span>
+                </label>
+                <div class="input-group">
+                    <label for="setting-astroquiz-weekday">DZIEŃ TYGODNIA ASTROQUIZ</label>
+                    <select id="setting-astroquiz-weekday" class="input-text">
+                        <option value="0">Poniedziałek</option>
+                        <option value="1">Wtorek</option>
+                        <option value="2" selected>Środa</option>
+                        <option value="3">Czwartek</option>
+                        <option value="4">Piątek</option>
+                        <option value="5">Sobota</option>
+                        <option value="6">Niedziela</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="setting-astroquiz-questions">LICZBA PYTAŃ W ROZGRYWCE ASTROQUIZ</label>
+                    <input type="number" id="setting-astroquiz-questions" value="7" min="3" max="20" step="1" class="input-text">
+                </div>
                 <div class="settings-modal-actions">
                     <button class="action-btn" onclick="sendSettings()">ZAPISZ ZMIANY</button>
                     <button class="action-btn modal-cancel" onclick="toggleSettings(false)">ANULUJ</button>
@@ -2391,7 +2411,10 @@ requestAnimationFrame(frame);
             'setting-mode-duration': 'mode_duration',
             'setting-gazette-photo-duration': 'gazette_photo_duration',
             'setting-intro-enabled': 'intro_enabled',
-            'setting-meteorites-enabled': 'meteorites_enabled'
+            'setting-meteorites-enabled': 'meteorites_enabled',
+            'setting-astroquiz-enabled': 'astroquiz_enabled',
+            'setting-astroquiz-weekday': 'astroquiz_weekday',
+            'setting-astroquiz-questions': 'astroquiz_questions_per_game'
         };
 
         function toggleSettings(visible) {
@@ -2404,7 +2427,8 @@ requestAnimationFrame(frame);
         Object.entries(settingFields).forEach(([id, key]) => {
             const field = document.getElementById(id);
             if (!field) return;
-            field.addEventListener(field.type === 'checkbox' ? 'change' : 'input', () => changedSettings.add(key));
+            const evt = (field.type === 'checkbox' || field.tagName === 'SELECT') ? 'change' : 'input';
+            field.addEventListener(evt, () => changedSettings.add(key));
         });
 
         function sendSettings() {
@@ -2414,7 +2438,10 @@ requestAnimationFrame(frame);
                 mode_duration: document.getElementById('setting-mode-duration').value,
                 gazette_photo_duration: document.getElementById('setting-gazette-photo-duration').value,
                 intro_enabled: document.getElementById('setting-intro-enabled').checked ? 'on' : 'off',
-                meteorites_enabled: document.getElementById('setting-meteorites-enabled').checked ? 'on' : 'off'
+                meteorites_enabled: document.getElementById('setting-meteorites-enabled').checked ? 'on' : 'off',
+                astroquiz_enabled: document.getElementById('setting-astroquiz-enabled').checked ? 'on' : 'off',
+                astroquiz_weekday: document.getElementById('setting-astroquiz-weekday').value,
+                astroquiz_questions_per_game: document.getElementById('setting-astroquiz-questions').value
             };
             const changed = [...changedSettings];
             if (!changed.length) {
