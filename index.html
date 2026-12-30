@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ASTROLAB Pilot // Cockpit</title>
+    <title>ASTROLAB v3.0 // Cockpit</title>
     
     <!-- Czytelne fonty techniczne -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1342,7 +1342,7 @@
         <div class="top-bar">
             <div class="title-block">
                 <h1>ASTROLAB</h1>
-                <div class="sub-badge">KONTROLA SYSTEMU v2.0.0</div>
+                <div class="sub-badge">KONTROLA SYSTEMU v3.0</div>
             </div>
             <div class="top-buttons">
                 <button class="top-btn help-link" onclick="openMirrors()">LUSTRA</button>
@@ -1680,6 +1680,11 @@
             </div>
 
             <div class="help-section">
+                <strong>🎮 ASTROquiz (1–2 graczy)</strong>
+                <span>Interaktywny quiz astronomiczny obsługiwany bezprzewodowymi padami RF 2.4 GHz (Pad czarny = Gracz 1 / lewe lustro, Pad biały = Gracz 2 / prawe lustro). Kliknięcie kafelka pozwala ustawić liczbę pytań (domyślnie 7, zakres 3–20). Zawiera odliczanie startowe, pytania ze zdjęciami, eksponatami i wideo MP4, pytanie finałowe za podwójne punkty (×2), dogrywkę przy remisie w trybie 2-osobowym oraz tablicę TOP 5 dnia i Hall of Fame (osobno dla każdej liczby pytań) z filtrem niedozwolonych nicków.</span>
+            </div>
+
+            <div class="help-section">
                 <strong>🪐 Ścieżka zwiedzania</strong>
                 <span>Po wybraniu panelu startowego uruchamia zapętloną, cichą trasę przez dedykowane panele meteorytów oraz wystawy ISS, Hubble’a i Apollo 11. Przycisk „Tryb Foto” przerywa trasę i przywraca zwykłą sekwencję ekranów.</span>
             </div>
@@ -1726,17 +1731,18 @@
 
             <div class="help-section">
                 <strong>⚙️ Ustawienia</strong>
-                <span>Możesz zmienić skalę Ken Burns dla zdjęć i Gazetki, ustawić czasy wyświetlania oraz włączyć intro.</span>
+                <span>Możesz zmienić skalę Ken Burns dla zdjęć i Gazetki, ustawić czasy wyświetlania, włączyć intro, panel meteorytów oraz skonfigurować automatyczny dzień tygodnia i domyślną liczbę pytań dla ASTROquiz.</span>
             </div>
 
             <div class="help-section">
                 <strong>🔌 Wyłączenie Komputera</strong>
-                <span>Uruchamia systemowe zamykanie komputera. Komenda wymaga poprawnie skonfigurowanego uprawnienia sudo dla użytkownika aplikacji.</span>
+                <span>Uruchamia systemowe zamykanie komputera (Windows 11) i wymusza zamknięcie uruchomionych aplikacji.</span>
             </div>
 
             <div class="help-section">
                 <strong>⚙️ Słownik komend bota (Discord):</strong>
                 <div>• <span class="cmd-code">!tryb iss</span> – włącza widok ISS</div>
+                <div>• <span class="cmd-code">!tryb astroquiz [3-20]</span> lub <span class="cmd-code">!astroquiz [3-20]</span> – uruchamia ASTROquiz (opcjonalnie z wybraną liczbą pytań)</div>
                 <div>• <span class="cmd-code">!tryb sn34</span> – włącza widok stacji bolidowej SN34</div>
                 <div>• <span class="cmd-code">!tryb niebo</span> – włącza informacje o aktualnym niebie</div>
                 <div>• <span class="cmd-code">!tryb foto</span> – włącza tryb zdjęć</div>
@@ -1754,7 +1760,7 @@
                 <div>• <span class="cmd-code">!dodajgaleria</span> – dopisuje załączone zdjęcia do aktywnej galerii</div>
                 <div>• <span class="cmd-code">!galeriastop</span> – kończy galerię i wraca do trybu standardowego</div>
                 <div>• <span class="cmd-code">!gazettastop</span> – kończy Gazetkę i wraca do automatycznej sekwencji</div>
-                <div>• <span class="cmd-code">!ustawienia klucz=wartość</span> – zmienia ustawienia systemu</div>
+                <div>• <span class="cmd-code">!ustawienia klucz=wartość</span> – zmienia ustawienia systemu (np. <span class="cmd-code">astroquiz=on</span>, <span class="cmd-code">dzien_quizu=sroda</span>, <span class="cmd-code">pytania_quizu=7</span>)</div>
                 <div>• <span class="cmd-code">!czysc</span> – czyści i ponownie pobiera cache astronomiczny oraz opróżnia galerię tymczasową</div>
                 <div>• <span class="cmd-code">!wylacz</span> – uruchamia zamykanie systemu operacyjnego</div>
             </div>
