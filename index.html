@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Astrołtarz Pilot // Cockpit</title>
+    <title>ASTROLAB Pilot // Cockpit</title>
     
     <!-- Czytelne fonty techniczne -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,18 +257,21 @@
         }
 
         .meteorite-picker,
-        .guided-tour-picker {
+        .guided-tour-picker,
+        .astroquiz-picker {
             position: relative;
             min-width: 0;
         }
 
         .meteorite-picker > .btn,
-        .guided-tour-picker > .btn {
+        .guided-tour-picker > .btn,
+        .astroquiz-picker > .btn {
             width: 100%;
         }
 
         .meteorite-options,
-        .guided-tour-options {
+        .guided-tour-options,
+        .astroquiz-options {
             display: none;
             position: absolute;
             z-index: 20;
@@ -283,8 +286,66 @@
             box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
         }
 
+        .astroquiz-options {
+            min-width: 210px;
+            padding: 10px;
+            gap: 8px;
+            border-color: rgba(255, 255, 255, 0.72);
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.18);
+        }
+
+        .astroquiz-options-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #d6e2f0;
+            text-transform: uppercase;
+        }
+
+        .astroquiz-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .astroquiz-preset-btn {
+            padding: 7px 4px;
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .astroquiz-preset-btn.active,
+        .astroquiz-preset-btn:hover {
+            border-color: #ffffff;
+            background: #ffffff;
+            color: #070b12;
+        }
+
+        .astroquiz-launch-btn {
+            width: 100%;
+            padding: 10px 8px;
+            border: 1px solid #ffffff;
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+        }
+
+        .astroquiz-launch-btn:hover,
+        .astroquiz-launch-btn:active {
+            background: #ffffff;
+            color: #070b12;
+        }
+
         .meteorite-options.visible,
-        .guided-tour-options.visible {
+        .guided-tour-options.visible,
+        .astroquiz-options.visible {
             display: grid;
         }
 
@@ -520,6 +581,7 @@
 
             .meteorite-picker,
             .guided-tour-picker,
+            .astroquiz-picker,
             .power-box-pc {
                 min-width: 0;
             }
@@ -1126,7 +1188,8 @@
         @media (min-width: 960px) {
             .quick-modes-grid > .btn,
             .quick-modes-grid > .meteorite-picker > .btn,
-            .quick-modes-grid > .guided-tour-picker > .btn {
+            .quick-modes-grid > .guided-tour-picker > .btn,
+            .quick-modes-grid > .astroquiz-picker > .btn {
                 width: 140px;
                 min-width: 0;
             }
@@ -1221,7 +1284,8 @@
         }
 
         .quick-modes-grid > .btn,
-        .quick-modes-grid > .meteorite-picker > .btn {
+        .quick-modes-grid > .meteorite-picker > .btn,
+        .quick-modes-grid > .astroquiz-picker > .btn {
             color: var(--neon-cyan);
         }
 
@@ -1277,7 +1341,7 @@
         <!-- Pasek górny -->
         <div class="top-bar">
             <div class="title-block">
-                <h1>ASTROŁTARZ</h1>
+                <h1>ASTROLAB</h1>
                 <div class="sub-badge">KONTROLA SYSTEMU v2.0.0</div>
             </div>
             <div class="top-buttons">
@@ -1297,10 +1361,23 @@
                     <span class="icon">🛰️</span>
                     <span>TRYB ISS</span>
                 </button>
-                <button class="btn btn-quiz" onclick="sendCmd('!tryb astroquiz', '🎮 WŁĄCZONO ASTROQUIZ')">
-                    <span class="icon">🎮</span>
-                    <span>ASTROQUIZ</span>
-                </button>
+                <div class="astroquiz-picker">
+                    <button class="btn btn-quiz" type="button" onclick="toggleAstroQuizPicker()" aria-expanded="false" aria-controls="astroquiz-options">
+                        <span class="icon">🎮</span>
+                        <span>ASTROQUIZ</span>
+                    </button>
+                    <div id="astroquiz-options" class="astroquiz-options">
+                        <label class="astroquiz-options-label" for="astroquiz-launch-count">LICZBA PYTAŃ (3–20)</label>
+                        <div class="astroquiz-presets">
+                            <button type="button" class="astroquiz-preset-btn" data-aq-preset="5" onclick="setAstroQuizLaunchCount(5)">5</button>
+                            <button type="button" class="astroquiz-preset-btn active" data-aq-preset="7" onclick="setAstroQuizLaunchCount(7)">7</button>
+                            <button type="button" class="astroquiz-preset-btn" data-aq-preset="10" onclick="setAstroQuizLaunchCount(10)">10</button>
+                            <button type="button" class="astroquiz-preset-btn" data-aq-preset="15" onclick="setAstroQuizLaunchCount(15)">15</button>
+                        </div>
+                        <input type="number" id="astroquiz-launch-count" class="input-text" value="7" min="3" max="20" step="1" oninput="syncAstroQuizPresetHighlight()">
+                        <button type="button" class="astroquiz-launch-btn" onclick="launchAstroQuiz()">▶ URUCHOM ASTROQUIZ</button>
+                    </div>
+                </div>
                 <button class="btn btn-sn34" onclick="sendCmd('!tryb sn34', '☄️ WŁĄCZONO SN34')">
                     <span class="icon">📡</span>
                     <span>TRYB SN34</span>
@@ -1317,7 +1394,7 @@
                     <span class="icon sky-icon"><span>🌙</span><span>☀️</span></span>
                     <span>TRYB NIEBO</span>
                 </button>
-                <button class="btn btn-stellarium" onclick="openStellariumPanel()" title="Uruchamia tryb Stellarium na komputerze Astrołtarza; wymaga internetu">
+                <button class="btn btn-stellarium" onclick="openStellariumPanel()" title="Uruchamia tryb Stellarium na komputerze ASTROLAB; wymaga internetu">
                     <span class="icon">🌌</span>
                     <span>STELLARIUM</span>
                 </button>
@@ -1368,11 +1445,11 @@
                     <span class="icon light-icon light-icon-on">💡</span>
                     <span>AMBILIGHT ON</span>
                 </button>
-                <button class="btn" onclick="reloadAstroltarz()">
+                <button class="btn" onclick="reloadAstrolab()">
                     <span class="icon">🔄</span>
                     <span>PRZEŁADUJ KOD</span>
                 </button>
-                <button class="btn" onclick="restartAstroltarzFull()">
+                <button class="btn" onclick="restartAstrolabFull()">
                     <span class="icon">⟳</span>
                     <span>PEŁNY RESTART APLIKACJI</span>
                 </button>
@@ -1770,7 +1847,7 @@ p{font-size:13px;line-height:1.6}
 #gallery button:nth-child(n+11){border-bottom-color:#9775ea}
 header,main>div.row,main>p{display:none} .grid{margin-top:8px}</style>
 <main>
-<header><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#65ead7" stroke-width="2"><circle cx="22" cy="22" r="13"/><ellipse cx="22" cy="22" rx="22" ry="6" transform="rotate(-35 22 22)"/><circle cx="36" cy="9" r="2" fill="#65ead7"/></svg><strong>ASTROŁTARZ</strong><small>SYMULATOR LED &nbsp; / &nbsp; OFFLINE</small></header>
+<header><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#65ead7" stroke-width="2"><circle cx="22" cy="22" r="13"/><ellipse cx="22" cy="22" rx="22" ry="6" transform="rotate(-35 22 22)"/><circle cx="36" cy="9" r="2" fill="#65ead7"/></svg><strong>ASTROLAB</strong><small>SYMULATOR LED &nbsp; / &nbsp; OFFLINE</small></header>
 <div class="row"><h1>Infinity Mirror</h1><small>2 × 33 LED &nbsp; · &nbsp; 5 V</small></div>
 <div class="grid">
 <section>
@@ -1786,7 +1863,7 @@ header,main>div.row,main>p{display:none} .grid{margin-top:8px}</style>
 <b id="photoNote">Zdjęcie pozostaje na urządzeniu.</b>
 </div>
 <div class="stage" id="stage"><div class="rig">
-<div class="screen">ASTROŁTARZ</div><div class="roof"></div>
+<div class="screen">ASTROLAB</div><div class="roof"></div>
 <figure><figcaption>LEWE &nbsp; / &nbsp; D6</figcaption><canvas></canvas></figure>
 <figure><figcaption>PRAWE &nbsp; / &nbsp; D8</figcaption><canvas></canvas></figure>
 </div></div>
@@ -2112,7 +2189,7 @@ requestAnimationFrame(frame);
         }
 
         function openStellariumPanel() {
-            sendCmd('!stellarium', '🔭 ŻĄDANIE URUCHOMIENIA WYSŁANE DO ASTROŁTARZA');
+            sendCmd('!stellarium', '🔭 ŻĄDANIE URUCHOMIENIA WYSŁANE DO ASTROLAB');
         }
 
         function populateTimeSelectors() {
@@ -2260,7 +2337,7 @@ requestAnimationFrame(frame);
             if (webhook && webhook.startsWith("https://discord.com/api/webhooks/")) {
                 DECRYPTED_WEBHOOK = webhook;
                 if (document.getElementById('remember-me').checked) {
-                    localStorage.setItem('astroltarz_session', pass);
+                    localStorage.setItem('astrolab_session', pass);
                 }
                 unlockUI();
             } else {
@@ -2277,6 +2354,7 @@ requestAnimationFrame(frame);
         }
 
         function logout() {
+            localStorage.removeItem('astrolab_session');
             localStorage.removeItem('astroltarz_session');
             DECRYPTED_WEBHOOK = null;
             document.getElementById('main-panel').style.display = 'none';
@@ -2287,7 +2365,12 @@ requestAnimationFrame(frame);
 
         window.addEventListener('DOMContentLoaded', async () => {
             populateTimeSelectors();
-            const savedPass = localStorage.getItem('astroltarz_session');
+            const legacyPass = localStorage.getItem('astroltarz_session');
+            if (legacyPass && !localStorage.getItem('astrolab_session')) {
+                localStorage.setItem('astrolab_session', legacyPass);
+                localStorage.removeItem('astroltarz_session');
+            }
+            const savedPass = localStorage.getItem('astrolab_session');
             if (savedPass) {
                 const webhook = await decryptPayload(savedPass, ENCRYPTED_PAYLOAD);
                 if (webhook) {
@@ -2359,6 +2442,50 @@ requestAnimationFrame(frame);
             }).catch(() => showStatus("❌ BRAK POŁĄCZENIA"));
         }
 
+        function closeAstroQuizPicker() {
+            document.getElementById('astroquiz-options')?.classList.remove('visible');
+            document.querySelector('.astroquiz-picker > .btn')?.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleAstroQuizPicker() {
+            const options = document.getElementById('astroquiz-options');
+            const button = document.querySelector('.astroquiz-picker > .btn');
+            if (!options || !button) return;
+            const isVisible = options.classList.toggle('visible');
+            button.setAttribute('aria-expanded', String(isVisible));
+            if (isVisible) {
+                document.getElementById('meteorite-options')?.classList.remove('visible');
+                document.getElementById('guided-tour-options')?.classList.remove('visible');
+                document.querySelector('.guided-tour-picker > .btn')?.setAttribute('aria-expanded', 'false');
+                syncAstroQuizPresetHighlight();
+            }
+        }
+
+        function syncAstroQuizPresetHighlight() {
+            const input = document.getElementById('astroquiz-launch-count');
+            const current = Number(input?.value);
+            document.querySelectorAll('.astroquiz-preset-btn').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.dataset.aqPreset) === current);
+            });
+        }
+
+        function setAstroQuizLaunchCount(count) {
+            const input = document.getElementById('astroquiz-launch-count');
+            if (input) input.value = String(count);
+            syncAstroQuizPresetHighlight();
+        }
+
+        function launchAstroQuiz() {
+            const input = document.getElementById('astroquiz-launch-count');
+            const parsed = Number(input?.value);
+            if (!Number.isInteger(parsed) || parsed < 3 || parsed > 20) {
+                showStatus('⚠️ WYBIERZ LICZBĘ PYTAŃ OD 3 DO 20');
+                return;
+            }
+            closeAstroQuizPicker();
+            sendCmd(`!tryb astroquiz ${parsed}`, `🎮 WŁĄCZONO ASTROQUIZ (${parsed} PYTAŃ)`);
+        }
+
         function toggleMeteoritePicker() {
             const options = document.getElementById('meteorite-options');
             if (options) {
@@ -2366,6 +2493,7 @@ requestAnimationFrame(frame);
                 if (isVisible) {
                     document.getElementById('guided-tour-options')?.classList.remove('visible');
                     document.querySelector('.guided-tour-picker > .btn')?.setAttribute('aria-expanded', 'false');
+                    closeAstroQuizPicker();
                 }
             }
         }
@@ -2376,7 +2504,10 @@ requestAnimationFrame(frame);
             if (!options || !button) return;
             const isVisible = options.classList.toggle('visible');
             button.setAttribute('aria-expanded', String(isVisible));
-            if (isVisible) document.getElementById('meteorite-options')?.classList.remove('visible');
+            if (isVisible) {
+                document.getElementById('meteorite-options')?.classList.remove('visible');
+                closeAstroQuizPicker();
+            }
         }
 
         function startGuidedTour(startPanel) {
@@ -2456,22 +2587,22 @@ requestAnimationFrame(frame);
 
         function shutdownSystem() {
             if (!DECRYPTED_WEBHOOK) return;
-            if (confirm("⚠️ CZY NA PEWNO CHCESZ WYŁĄCZYĆ KOMPUTER ASTROŁTARZA?\n\nSpowoduje to zamknięcie aplikacji i wyłączenie zasilania.")) {
+            if (confirm("⚠️ CZY NA PEWNO CHCESZ WYŁĄCZYĆ KOMPUTER ASTROLAB?\n\nSpowoduje to zamknięcie aplikacji i wyłączenie zasilania.")) {
                 sendCmd('!wylacz', '🔌 WYŁĄCZANIE SYSTEMU...');
             }
         }
 
-        function reloadAstroltarz() {
+        function reloadAstrolab() {
             if (!DECRYPTED_WEBHOOK) return;
-            if (confirm("PRZEŁADOWAĆ KOD INTERFEJSU ASTROŁTARZA?\n\nAplikacja i Arduino pozostaną uruchomione.")) {
+            if (confirm("PRZEŁADOWAĆ KOD INTERFEJSU ASTROLAB?\n\nAplikacja i Arduino pozostaną uruchomione.")) {
                 sendCmd('!przeladuj', '🔄 PRZEŁADOWYWANIE KODU...');
             }
         }
 
-        function restartAstroltarzFull() {
+        function restartAstrolabFull() {
             if (!DECRYPTED_WEBHOOK) return;
-            if (confirm("WYKONAĆ PEŁNY RESTART ASTROŁTARZA?\n\nAplikacja, bot Discord i połączenie z Arduino zostaną zamknięte, po czym aplikacja uruchomi się ponownie.")) {
-                sendCmd('!restart', '🔄 PEŁNY RESTART ASTROŁTARZA...');
+            if (confirm("WYKONAĆ PEŁNY RESTART ASTROLAB?\n\nAplikacja, bot Discord i połączenie z Arduino zostaną zamknięte, po czym aplikacja uruchomi się ponownie.")) {
+                sendCmd('!restart', '🔄 PEŁNY RESTART ASTROLAB...');
             }
         }
 
