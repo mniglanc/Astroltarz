@@ -530,6 +530,91 @@
         .settings-modal-actions .action-btn { grid-column: auto; }
         .modal-cancel { background: rgba(148, 163, 184, 0.16); }
 
+        .hof-reset-box {
+            grid-column: 1 / -1;
+            margin-top: 6px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 51, 102, 0.4);
+            background: rgba(255, 51, 102, 0.06);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hof-reset-title {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ff8aa8;
+            text-transform: uppercase;
+        }
+
+        .hof-reset-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .hof-reset-chip {
+            border: 1px solid var(--hud-border);
+            background: rgba(1, 4, 8, 0.8);
+            color: var(--text-main);
+            padding: 7px 11px;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+
+        .hof-reset-chip:hover {
+            border-color: var(--neon-cyan);
+        }
+
+        .hof-reset-chip.active {
+            border-color: #ff3366;
+            background: rgba(255, 51, 102, 0.22);
+            color: #ffd6e0;
+            box-shadow: 0 0 10px rgba(255, 51, 102, 0.28);
+        }
+
+        .hof-reset-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hof-reset-custom {
+            width: 170px;
+            flex: 0 1 170px;
+            padding: 8px 10px;
+            font-size: 0.82rem;
+        }
+
+        .hof-reset-btn {
+            flex: 1 1 200px;
+            padding: 10px 14px;
+            border: 1px solid rgba(255, 51, 102, 0.7);
+            background: rgba(255, 51, 102, 0.16);
+            color: #ff8aa8;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .hof-reset-btn:hover {
+            background: rgba(255, 51, 102, 0.3);
+            border-color: #ff5c85;
+            color: #ffffff;
+        }
+
         @media (max-width: 600px) {
             body {
                 align-items: stretch;
@@ -1546,6 +1631,22 @@
                         <option value="hard">Trudny (klasy 6–8 · ×1,2)</option>
                     </select>
                 </div>
+                <div class="hof-reset-box">
+                    <div class="hof-reset-title">🏆 Reset wybranych rekordów ASTROquiz (Hall of Fame)</div>
+                    <div class="hof-reset-chips" id="hof-reset-chips">
+                        <button type="button" class="hof-reset-chip" data-hof-target="5" onclick="toggleHofResetTarget(this)">5 PYT.</button>
+                        <button type="button" class="hof-reset-chip" data-hof-target="7" onclick="toggleHofResetTarget(this)">7 PYT.</button>
+                        <button type="button" class="hof-reset-chip" data-hof-target="10" onclick="toggleHofResetTarget(this)">10 PYT.</button>
+                        <button type="button" class="hof-reset-chip" data-hof-target="15" onclick="toggleHofResetTarget(this)">15 PYT.</button>
+                        <button type="button" class="hof-reset-chip" data-hof-target="wszystkie" onclick="toggleHofResetTarget(this)">WSZYSTKIE HOF</button>
+                        <button type="button" class="hof-reset-chip" data-hof-target="przetrwanie" onclick="toggleHofResetTarget(this)">🔥 PRZETRWANIE</button>
+                        <button type="button" class="hof-reset-chip" data-hof-target="top5" onclick="toggleHofResetTarget(this)">🏆 TOP 5 DNIA</button>
+                    </div>
+                    <div class="hof-reset-row">
+                        <input type="number" id="hof-reset-custom-count" class="input-text hof-reset-custom" min="3" max="20" step="1" placeholder="Inna liczba (3–20)">
+                        <button type="button" class="hof-reset-btn" onclick="resetSelectedHallOfFame()">🗑️ RESETUJ WYBRANE REKORDY</button>
+                    </div>
+                </div>
                 <div class="settings-modal-actions">
                     <button class="action-btn" onclick="sendSettings()">ZAPISZ ZMIANY</button>
                     <button class="action-btn modal-cancel" onclick="toggleSettings(false)">ANULUJ</button>
@@ -1767,7 +1868,7 @@
 
             <div class="help-section">
                 <strong>⚙️ Ustawienia</strong>
-                <span>Możesz zmienić skalę Ken Burns dla zdjęć i Gazetki, ustawić czasy wyświetlania, włączyć intro, panel meteorytów oraz skonfigurować automatyczny dzień tygodnia, domyślną liczbę pytań i poziom trudności dla ASTROquiz.</span>
+                <span>Możesz zmienić skalę Ken Burns dla zdjęć i Gazetki, ustawić czasy wyświetlania, włączyć intro, panel meteorytów, skonfigurować automatyczny dzień tygodnia, domyślną liczbę pytań i poziom trudności ASTROquiz oraz zresetować wybrane rekordy Hall of Fame (dla konkretnej liczby pytań, wszystkie naraz, rekord Przetrwania lub TOP 5 dnia).</span>
             </div>
 
             <div class="help-section">
@@ -1779,6 +1880,7 @@
                 <strong>⚙️ Słownik komend bota (Discord):</strong>
                 <div>• <span class="cmd-code">!tryb iss</span> – włącza widok ISS</div>
                 <div>• <span class="cmd-code">!tryb astroquiz [3-20] [latwy|sredni|trudny]</span> lub <span class="cmd-code">!astroquiz [3-20] [poziom]</span> – uruchamia ASTROquiz z wybraną liczbą pytań i poziomem trudności</div>
+                <div>• <span class="cmd-code">!resethof [5|7|10|wszystkie|przetrwanie|top5]</span> – resetuje wybrane rekordy Hall of Fame / Przetrwania / TOP 5 (bez parametrów pokazuje aktualną listę rekordów)</div>
                 <div>• <span class="cmd-code">!tryb sn34</span> – włącza widok stacji bolidowej SN34</div>
                 <div>• <span class="cmd-code">!tryb niebo</span> – włącza informacje o aktualnym niebie</div>
                 <div>• <span class="cmd-code">!tryb foto</span> – włącza tryb zdjęć</div>
@@ -2636,6 +2738,60 @@ requestAnimationFrame(frame);
             sendCmd(command, '✅ ZAPISANO ZMIENIONE USTAWIENIA');
             changedSettings.clear();
             toggleSettings(false);
+        }
+
+        function toggleHofResetTarget(btn) {
+            if (!btn) return;
+            const target = btn.dataset.hofTarget;
+            const isNowActive = btn.classList.toggle('active');
+            if (target === 'wszystkie' && isNowActive) {
+                document.querySelectorAll('#hof-reset-chips .hof-reset-chip').forEach(chip => {
+                    if (/^\d+$/.test(chip.dataset.hofTarget || '')) {
+                        chip.classList.remove('active');
+                    }
+                });
+            } else if (/^\d+$/.test(target || '') && isNowActive) {
+                document.querySelector('#hof-reset-chips .hof-reset-chip[data-hof-target="wszystkie"]')?.classList.remove('active');
+            }
+        }
+
+        function resetSelectedHallOfFame() {
+            if (!DECRYPTED_WEBHOOK) {
+                showStatus('⚠️ SESJA WYGASŁA - ZALOGUJ SIĘ PONOWNIE');
+                return;
+            }
+            const targets = [];
+            const labels = [];
+            document.querySelectorAll('#hof-reset-chips .hof-reset-chip.active').forEach(chip => {
+                const tok = chip.dataset.hofTarget;
+                if (tok) {
+                    targets.push(tok);
+                    labels.push(chip.textContent.trim());
+                }
+            });
+            const customInput = document.getElementById('hof-reset-custom-count');
+            const customRaw = (customInput?.value || '').trim();
+            if (customRaw !== '') {
+                const parsed = Number(customRaw);
+                if (!Number.isInteger(parsed) || parsed < 3 || parsed > 20) {
+                    showStatus('⚠️ WPISZ LICZBĘ PYTAŃ OD 3 DO 20');
+                    return;
+                }
+                const tok = String(parsed);
+                if (!targets.includes(tok) && !targets.includes('wszystkie')) {
+                    targets.push(tok);
+                    labels.push(`Hall of Fame (${parsed} pyt.)`);
+                }
+            }
+            if (!targets.length) {
+                showStatus('⚠️ ZAZNACZ CO NAJMNIEJ JEDEN REKORD DO RESETU');
+                return;
+            }
+            const confirmMsg = `⚠️ CZY NA PEWNO ZRESETOWAĆ WYBRANE REKORDY ASTROQUIZ?\n\n• ${labels.join('\n• ')}\n\nOperacja jest nieodwracalna.`;
+            if (!confirm(confirmMsg)) return;
+            sendCmd(`!resethof ${targets.join(' ')}`, '🗑️ WYSŁANO RESET REKORDÓW ASTROQUIZ');
+            document.querySelectorAll('#hof-reset-chips .hof-reset-chip.active').forEach(chip => chip.classList.remove('active'));
+            if (customInput) customInput.value = '';
         }
 
         function shutdownSystem() {
