@@ -307,6 +307,28 @@
             grid-template-columns: repeat(4, 1fr);
             gap: 6px;
         }
+        .astroquiz-diff-presets {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .astroquiz-diff-btn {
+            padding: 7px 4px;
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+        }
+        .astroquiz-diff-btn.active,
+        .astroquiz-diff-btn:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 210, 255, 0.24);
+            color: #ffffff;
+        }
 
         .astroquiz-preset-btn {
             padding: 7px 4px;
@@ -1375,6 +1397,12 @@
                             <button type="button" class="astroquiz-preset-btn" data-aq-preset="15" onclick="setAstroQuizLaunchCount(15)">15</button>
                         </div>
                         <input type="number" id="astroquiz-launch-count" class="input-text" value="7" min="3" max="20" step="1" oninput="syncAstroQuizPresetHighlight()">
+                        <label class="astroquiz-options-label">POZIOM TRUDNOŚCI (SP)</label>
+                        <div class="astroquiz-diff-presets">
+                            <button type="button" class="astroquiz-diff-btn" data-aq-diff="easy" onclick="setAstroQuizLaunchDifficulty('easy')">ŁATWY ×1</button>
+                            <button type="button" class="astroquiz-diff-btn active" data-aq-diff="medium" onclick="setAstroQuizLaunchDifficulty('medium')">ŚREDNI ×1,1</button>
+                            <button type="button" class="astroquiz-diff-btn" data-aq-diff="hard" onclick="setAstroQuizLaunchDifficulty('hard')">TRUDNY ×1,2</button>
+                        </div>
                         <button type="button" class="astroquiz-launch-btn" onclick="launchAstroQuiz()">▶ URUCHOM ASTROQUIZ</button>
                     </div>
                 </div>
@@ -1509,6 +1537,14 @@
                 <div class="input-group">
                     <label for="setting-astroquiz-questions">LICZBA PYTAŃ W ROZGRYWCE ASTROQUIZ</label>
                     <input type="number" id="setting-astroquiz-questions" value="7" min="3" max="20" step="1" class="input-text">
+                </div>
+                <div class="input-group">
+                    <label for="setting-astroquiz-difficulty">DOMYŚLNY POZIOM TRUDNOŚCI ASTROQUIZ (SP)</label>
+                    <select id="setting-astroquiz-difficulty" class="input-text">
+                        <option value="easy">Łatwy (klasy 1–4 · ×1)</option>
+                        <option value="medium" selected>Średni (klasy 4–6 · ×1,1 · domyślny)</option>
+                        <option value="hard">Trudny (klasy 6–8 · ×1,2)</option>
+                    </select>
                 </div>
                 <div class="settings-modal-actions">
                     <button class="action-btn" onclick="sendSettings()">ZAPISZ ZMIANY</button>
@@ -1681,7 +1717,7 @@
 
             <div class="help-section">
                 <strong>🎮 ASTROquiz (1–2 graczy)</strong>
-                <span>Interaktywny quiz astronomiczny obsługiwany bezprzewodowymi padami RF 2.4 GHz (Pad czarny = Gracz 1 / lewe lustro, Pad biały = Gracz 2 / prawe lustro). Kliknięcie kafelka pozwala ustawić liczbę pytań (domyślnie 7, zakres 3–20). Zawiera odliczanie startowe, pytania ze zdjęciami, eksponatami i wideo MP4, pytanie finałowe za podwójne punkty (×2), dogrywkę przy remisie w trybie 2-osobowym oraz tablicę TOP 5 dnia i Hall of Fame (osobno dla każdej liczby pytań) z filtrem niedozwolonych nicków.</span>
+                <span>Interaktywny quiz astronomiczny obsługiwany bezprzewodowymi padami RF 2.4 GHz (Pad czarny = Gracz 1 / lewe lustro, Pad biały = Gracz 2 / prawe lustro). Kliknięcie kafelka pozwala ustawić liczbę pytań (domyślnie 7, zakres 3–20) oraz poziom trudności (Łatwy ×1 / Średni ×1,1 / Trudny ×1,2 — wszystkie na poziomie szkoły podstawowej). Dla 1 gracza umożliwia wybór Klasycznego Quizu albo trybu Przetrwanie (bez limitu pytań — do pierwszego błędu, z osobnym rekordem serii), a dla 2 graczy Pojedynku (1 vs 1 z presją czasu, dogrywką i szybkim rewanżem z licznikiem serii) albo Kooperacji (wspólna misja z 3 osłonami statku i krótką odprawą). Zawiera wybór własnej ikony statku, odliczanie startowe, miesięczną Wyprawę Szkoły ze Ścianą Trofeów (ISS → Księżyc → Mars → Jowisz → Saturn), pasek podróży rakiety z animacjami, rundy błyskawiczne Prawda/Mit (8 s), rundy porównawcze Większe czy Mniejsze (12 s z paskami skali), rundy logiczne Intruz w Kosmosie, pytania z eksponatami i wideo MP4, premie za serię (COMBO), pytanie finałowe ×2, odznaki meczu, pasek „Zapamiętaj z tej gry” oraz tablicę TOP 5 dnia i Hall of Fame z oznaczeniem poziomu trudności i filtrem niedozwolonych nicków.</span>
             </div>
 
             <div class="help-section">
@@ -1731,7 +1767,7 @@
 
             <div class="help-section">
                 <strong>⚙️ Ustawienia</strong>
-                <span>Możesz zmienić skalę Ken Burns dla zdjęć i Gazetki, ustawić czasy wyświetlania, włączyć intro, panel meteorytów oraz skonfigurować automatyczny dzień tygodnia i domyślną liczbę pytań dla ASTROquiz.</span>
+                <span>Możesz zmienić skalę Ken Burns dla zdjęć i Gazetki, ustawić czasy wyświetlania, włączyć intro, panel meteorytów oraz skonfigurować automatyczny dzień tygodnia, domyślną liczbę pytań i poziom trudności dla ASTROquiz.</span>
             </div>
 
             <div class="help-section">
@@ -1742,7 +1778,7 @@
             <div class="help-section">
                 <strong>⚙️ Słownik komend bota (Discord):</strong>
                 <div>• <span class="cmd-code">!tryb iss</span> – włącza widok ISS</div>
-                <div>• <span class="cmd-code">!tryb astroquiz [3-20]</span> lub <span class="cmd-code">!astroquiz [3-20]</span> – uruchamia ASTROquiz (opcjonalnie z wybraną liczbą pytań)</div>
+                <div>• <span class="cmd-code">!tryb astroquiz [3-20] [latwy|sredni|trudny]</span> lub <span class="cmd-code">!astroquiz [3-20] [poziom]</span> – uruchamia ASTROquiz z wybraną liczbą pytań i poziomem trudności</div>
                 <div>• <span class="cmd-code">!tryb sn34</span> – włącza widok stacji bolidowej SN34</div>
                 <div>• <span class="cmd-code">!tryb niebo</span> – włącza informacje o aktualnym niebie</div>
                 <div>• <span class="cmd-code">!tryb foto</span> – włącza tryb zdjęć</div>
@@ -1760,7 +1796,7 @@
                 <div>• <span class="cmd-code">!dodajgaleria</span> – dopisuje załączone zdjęcia do aktywnej galerii</div>
                 <div>• <span class="cmd-code">!galeriastop</span> – kończy galerię i wraca do trybu standardowego</div>
                 <div>• <span class="cmd-code">!gazettastop</span> – kończy Gazetkę i wraca do automatycznej sekwencji</div>
-                <div>• <span class="cmd-code">!ustawienia klucz=wartość</span> – zmienia ustawienia systemu (np. <span class="cmd-code">astroquiz=on</span>, <span class="cmd-code">dzien_quizu=sroda</span>, <span class="cmd-code">pytania_quizu=7</span>)</div>
+                <div>• <span class="cmd-code">!ustawienia klucz=wartość</span> – zmienia ustawienia systemu (np. <span class="cmd-code">astroquiz=on</span>, <span class="cmd-code">dzien_quizu=sroda</span>, <span class="cmd-code">pytania_quizu=7</span>, <span class="cmd-code">trudnosc_quizu=sredni</span>)</div>
                 <div>• <span class="cmd-code">!czysc</span> – czyści i ponownie pobiera cache astronomiczny oraz opróżnia galerię tymczasową</div>
                 <div>• <span class="cmd-code">!wylacz</span> – uruchamia zamykanie systemu operacyjnego</div>
             </div>
@@ -2475,6 +2511,15 @@ requestAnimationFrame(frame);
             });
         }
 
+        let currentAstroQuizDifficulty = 'medium';
+        const ASTROQUIZ_DIFF_LABELS = { easy: 'ŁATWY', medium: 'ŚREDNI', hard: 'TRUDNY' };
+        function setAstroQuizLaunchDifficulty(level) {
+            if (!ASTROQUIZ_DIFF_LABELS[level]) return;
+            currentAstroQuizDifficulty = level;
+            document.querySelectorAll('.astroquiz-diff-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.aqDiff === level);
+            });
+        }
         function setAstroQuizLaunchCount(count) {
             const input = document.getElementById('astroquiz-launch-count');
             if (input) input.value = String(count);
@@ -2489,7 +2534,7 @@ requestAnimationFrame(frame);
                 return;
             }
             closeAstroQuizPicker();
-            sendCmd(`!tryb astroquiz ${parsed}`, `🎮 WŁĄCZONO ASTROQUIZ (${parsed} PYTAŃ)`);
+            sendCmd(`!tryb astroquiz ${parsed} ${currentAstroQuizDifficulty}`, `🎮 WŁĄCZONO ASTROQUIZ (${parsed} PYTAŃ · ${ASTROQUIZ_DIFF_LABELS[currentAstroQuizDifficulty]})`);
         }
 
         function toggleMeteoritePicker() {
@@ -2551,7 +2596,8 @@ requestAnimationFrame(frame);
             'setting-meteorites-enabled': 'meteorites_enabled',
             'setting-astroquiz-enabled': 'astroquiz_enabled',
             'setting-astroquiz-weekday': 'astroquiz_weekday',
-            'setting-astroquiz-questions': 'astroquiz_questions_per_game'
+            'setting-astroquiz-questions': 'astroquiz_questions_per_game',
+            'setting-astroquiz-difficulty': 'astroquiz_difficulty'
         };
 
         function toggleSettings(visible) {
@@ -2578,7 +2624,8 @@ requestAnimationFrame(frame);
                 meteorites_enabled: document.getElementById('setting-meteorites-enabled').checked ? 'on' : 'off',
                 astroquiz_enabled: document.getElementById('setting-astroquiz-enabled').checked ? 'on' : 'off',
                 astroquiz_weekday: document.getElementById('setting-astroquiz-weekday').value,
-                astroquiz_questions_per_game: document.getElementById('setting-astroquiz-questions').value
+                astroquiz_questions_per_game: document.getElementById('setting-astroquiz-questions').value,
+                astroquiz_difficulty: document.getElementById('setting-astroquiz-difficulty').value
             };
             const changed = [...changedSettings];
             if (!changed.length) {
